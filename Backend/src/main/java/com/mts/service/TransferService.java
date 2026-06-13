@@ -24,13 +24,16 @@ public class TransferService implements ITransferService{
     private final AccountService accountService;
     private final AccountRepository accountRepository;
     private final TransactionLogRepository transactionLogRepository;
+    private final RewardService rewardService;
 
     public TransferService(AccountService accountService,
                            AccountRepository accountRepository,
-                           TransactionLogRepository transactionLogRepository) {
+                           TransactionLogRepository transactionLogRepository,
+                           RewardService rewardService) {
         this.accountService = accountService;
         this.accountRepository = accountRepository;
         this.transactionLogRepository = transactionLogRepository;
+        this.rewardService = rewardService;
     }
 
     @Transactional
@@ -65,6 +68,11 @@ public class TransferService implements ITransferService{
         log.setCreatedOn(Instant.now());
 
         transactionLogRepository.save(log);
+        // grant rewards if this transaction meets eligibility rules
+        try {
+            rewardService.grantIfEligible(log, fromAccount, toAccount);
+        } catch (Exception ignored) {
+        }
         
         return new TransferResponse(
                         log.getId(),
