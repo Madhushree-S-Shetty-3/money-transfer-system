@@ -138,4 +138,16 @@ export class History implements OnInit {
       );
     }
   }
+
+  getRewardPoints(tx: TransactionLog): number {
+    if (tx.status !== 'SUCCESS') {
+      return 0;
+    }
+
+    if (tx.amount <= 100 || tx.fromAccountId === tx.toAccountId) {
+      return 0;
+    }
+
+    return Math.floor(tx.amount / 100);
+  }
 }

@@ -221,25 +221,98 @@
   stroke-linejoin: round;
 }
 
-/* ─── DROPDOWN STYLES ─────────────────────────────────────────── */
-.dropdown-toggle-btn {
-  position: absolute;
-  right: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: transparent;
-  color: #667eea;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  z-index: 2;
-}
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 1rem;
+  }
+
+  .modal-card {
+    width: min(600px, 100%);
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.16);
+    text-align: center;
+    position: relative;
+    animation: popIn 0.2s ease-out;
+  }
+
+  .modal-card h2 {
+    font-size: 1.9rem;
+    margin-bottom: 0.75rem;
+    color: #1f2937;
+  }
+
+  .modal-card p {
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-subtitle {
+    font-weight: 700;
+    color: #0f766e;
+    margin-top: 0.5rem;
+  }
+
+  .modal-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .reward-popup .modal-card {
+    max-width: 520px;
+    padding: 2.5rem;
+  }
+
+  .reward-card {
+    border: 1px solid #d8b4fe;
+  }
+
+  .success-badge {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+    color: white;
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 
 .dropdown-toggle-btn:hover {
   background: #f7fafc;

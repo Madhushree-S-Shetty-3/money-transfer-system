@@ -2,18 +2,26 @@
 <div class="dashboard-wrapper">
   <!-- Greeting -->
   <div class="greeting" style="margin-top: 20px">
-    <h2>Welcome, <span style="font-weight: 800">{{ user.fullName }}</span>!</h2>
+    <h2>Welcome, <span style="font-weight: 800">{{ user?.fullName || 'there' }}</span>!</h2>
     <p>Here's your account overview</p>
+  </div>
+
+  <div class="reward-banner">
+    <div class="reward-badge">🏆</div>
+    <div>
+      <p class="reward-label">Total Rewards Earned</p>
+      <h3>{{ totalPoints }} points</h3>
+    </div>
   </div>
 
   <!-- Balance Card -->
   <div class="balance-card">
     <p class="balance-label">Available Balance</p>
     <h1 style="font-weight: 800">
-      {{ account.balance | currency:'INR':'symbol':'1.2-2' }}
+      {{ account?.balance | currency:'INR':'symbol':'1.2-2' }}
     </h1>
 
-    <p class="account-number">Account • XXXX XXXX {{ account.id%10000 }}</p>
+    <p class="account-number">Account • XXXX XXXX {{ account?.id ? (account.id % 10000) : '0000' }}</p>
   </div>
 
   <!-- Quick Actions -->

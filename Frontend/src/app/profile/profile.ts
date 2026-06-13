@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { RewardService } from '../services/reward.service';
 
 @Component({
   selector: 'app-profile',
@@ -17,6 +18,7 @@ export class Profile implements OnInit {
   user: any = null;
   accounts: any[] = [];
   totalBalance: number = 0;
+  totalPoints: number = 0;
   loading = true;
   error = '';
 
@@ -25,6 +27,7 @@ export class Profile implements OnInit {
     private http: HttpClient,
     private router: Router,
     private cdr: ChangeDetectorRef,
+    private rewardService: RewardService,
   ) {}
 
   ngOnInit() {
@@ -53,6 +56,14 @@ export class Profile implements OnInit {
       );
       this.loading = false;
       this.cdr.detectChanges();
+
+      // Fetch rewards after user/account loaded
+      this.rewardService.getMyRewards(token).pipe(catchError(() => of(null))).subscribe((r: any) => {
+        if (r && r.totalPoints != null) {
+          this.totalPoints = r.totalPoints;
+          this.cdr.detectChanges();
+        }
+      });
     });
   }
 }

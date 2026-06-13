@@ -5,6 +5,14 @@
     <p>Manage your account information and preferences</p>
   </div>
 
+  <div class="profile-reward-banner" *ngIf="!loading">
+    <div class="reward-badge">🏆</div>
+    <div>
+      <p class="reward-label">Total Reward Points</p>
+      <h3>{{ totalPoints }} pts</h3>
+    </div>
+  </div>
+
   <div class="profile-layout">
     <!-- SIDEBAR -->
     <div class="profile-sidebar">

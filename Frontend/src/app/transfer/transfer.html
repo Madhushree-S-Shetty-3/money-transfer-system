@@ -224,10 +224,10 @@
             Cancel
           </button>
           <button
-            type="submit"
+            type="button"
             class="btn btn-primary"
             [disabled]="!isVerified || !money || numericAmount <= 0 || numericAmount > maxAmount"
-            (click)="transferMoney()"
+            (click)="openConfirmDialog()"
           >
             Transfer Now
           </button>
@@ -235,6 +235,43 @@
       </form>
     </div>
   </div>
+
+  <!-- Confirmation Dialog -->
+  <div class="overlay" *ngIf="showConfirmDialog">
+    <div class="modal-card">
+      <div class="modal-icon">⚡</div>
+      <h2>Confirm Transfer</h2>
+      <p>
+        You are about to send <strong>₹{{ numericAmount.toFixed(2) }}</strong>
+        to <strong>{{ verifiedAccountName || toAccountId }}</strong>.
+      </p>
+      <p class="modal-subtitle">
+        Rewards on this transfer: <strong>{{ calculateRewardPoints() }}</strong>
+        points
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" (click)="closeConfirmDialog()">
+          Edit Details
+        </button>
+        <button class="btn btn-primary" type="button" (click)="confirmTransfer()">
+          Confirm Payment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Reward Popup -->
+  <div class="overlay reward-popup" *ngIf="showRewardPopup">
+    <div class="modal-card reward-card">
+      <div class="success-badge">🏆</div>
+      <h2>Congratulations!</h2>
+      <p>{{ rewardPopupMessage }}</p>
+      <button class="btn btn-primary" type="button" (click)="closeRewardPopup()">
+        View Transaction History
+      </button>
+    </div>
+  </div>
+
   <div
     class="toast"
     [class.show]="showToast"

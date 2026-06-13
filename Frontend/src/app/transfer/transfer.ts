@@ -51,6 +51,12 @@ export class Transfer {
   toastMessage = '';
   toastType: 'success' | 'error' = 'success';
 
+  // Confirmation / reward popups
+  showConfirmDialog = false;
+  showRewardPopup = false;
+  rewardPointsEarned = 0;
+  rewardPopupMessage = '';
+
   constructor(
     private api: ApiService,
     private http: HttpClient,
@@ -420,10 +426,9 @@ export class Transfer {
     this.toastType = type;
     this.showToast = true;
 
-    if (type === 'success')
-      setTimeout(() => {
-        this.router.navigate(['/history'], { replaceUrl: true });
-      }, 2000);
+    setTimeout(() => {
+      this.showToast = false;
+    }, 4000);
   }
 
   hideToast() {
@@ -433,14 +438,22 @@ export class Transfer {
     }
   }
 
-  transferMoney() {
-    console.log('Transfer initiated');
-    console.log('Payload:', {
-      fromAccountId: this.account?.id,
-      toAccountId: this.toAccountId,
-      amount: this.money,
-    });
+  calculateRewardPoints(): number {
+    if (
+      !this.numericAmount ||
+      this.numericAmount <= 100 ||
+      !this.account ||
+      String(this.account.id) === String(this.toAccountId)
+    ) {
+      return 0;
+    }
+    return Math.floor(this.numericAmount / 100);
+  }
+
+  openConfirmDialog() {
     this.submitted = true;
+    this.error = null;
+
     if (
       !this.toAccountId ||
       !this.money ||
@@ -449,6 +462,35 @@ export class Transfer {
     ) {
       return;
     }
+
+    if (String(this.account?.id) === String(this.toAccountId)) {
+      this.displayToast('From account and To account cannot be same', 'error');
+      return;
+    }
+
+    if (this.numericAmount > Number(this.account?.balance || 0)) {
+      this.displayToast('Insufficient balance for this transfer.', 'error');
+      return;
+    }
+
+    this.showConfirmDialog = true;
+  }
+
+  confirmTransfer() {
+    this.showConfirmDialog = false;
+    this.executeTransfer();
+  }
+
+  closeConfirmDialog() {
+    this.showConfirmDialog = false;
+  }
+
+  closeRewardPopup() {
+    this.showRewardPopup = false;
+    this.router.navigate(['/history'], { replaceUrl: true });
+  }
+
+  executeTransfer() {
     const token = localStorage.getItem('token');
 
     if (!token) {
@@ -456,18 +498,8 @@ export class Transfer {
       return;
     }
 
-    if (this.account.id === this.toAccountId) {
-      this.displayToast('From account and To account cannot be same', 'error');
-      return;
-    }
-
-    console.log('Current balance:', this.account.balance);
-    console.log('Transfer amount:', this.money);
-
-    if (this.money > this.account.balance) {
-      this.displayToast('Insufficient balance for this transfer.', 'error');
-      return;
-    }
+    const rewardPoints = this.calculateRewardPoints();
+    this.rewardPointsEarned = rewardPoints;
 
     this.http
       .post<any>(
@@ -485,6 +517,11 @@ export class Transfer {
         next: (res) => {
           console.log('Transaction created:', res);
 
+          this.rewardPopupMessage =
+            rewardPoints > 0
+              ? `Congratulations! You have won ${rewardPoints} reward points in your recent transaction.`
+              : 'Your transfer completed successfully.';
+          this.showRewardPopup = true;
           this.displayToast(
             `₹${this.money} transferred successfully to ${this.verifiedAccountName}!`,
             'success',

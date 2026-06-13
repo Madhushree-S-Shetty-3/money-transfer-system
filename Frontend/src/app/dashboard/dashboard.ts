@@ -5,6 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { ApiService } from '../services/api.service';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, CurrencyPipe } from '@angular/common';
+import { RewardService } from '../services/reward.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -18,9 +19,11 @@ export class Dashboard implements OnInit {
   account: any = null;
   loading = true;
   error = '';
+  totalPoints = 0;
   showLogoutConfirm = false;
 
   constructor(
+    private rewardService: RewardService,
     private api: ApiService,
     private http: HttpClient,
     private router: Router,
@@ -59,6 +62,14 @@ export class Dashboard implements OnInit {
 
       if (!this.user || !this.account) {
         this.error = 'Failed to load dashboard data.';
+      } else {
+        this.rewardService.getMyRewards(token)
+          .pipe(catchError(() => of(null)))
+          .subscribe((r) => {
+            if (r && r.totalPoints != null) {
+              this.totalPoints = r.totalPoints;
+            }
+          });
       }
 
       // ⚡ Force Angular to detect the change
