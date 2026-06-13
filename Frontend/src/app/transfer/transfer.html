@@ -1,0 +1,277 @@
+<div class="transfer-wrapper">
+  <div class="transfer-card">
+    <div class="card-header">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+      Transfer Money
+    </div>
+
+    <div class="card-body">
+      <!-- SOURCE ACCOUNT -->
+      <div class="source-account">
+        <div class="account-avatar">
+          {{ user?.fullName?.substring(0,2) || 'U' }}
+        </div>
+        <div class="account-info">
+          <h3>From: {{user?.fullName || 'User'}}</h3>
+          <div
+            class="account-details"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 20px;
+            "
+          >
+            <div class="acc">
+              Account: XXXX XXXX {{ account?.id % 10000 || '0000' }}
+            </div>
+
+            <!-- Balance Section -->
+            <div class="bal">
+              <!-- Show link initially -->
+              <a
+                *ngIf="!showBalance"
+                href="javascript:void(0)"
+                (click)="revealBalance()"
+                style="
+                  color: #667eea;
+                  font-weight: 600;
+                  text-decoration: underline;
+                  cursor: pointer;
+                "
+              >
+                Get Balance
+              </a>
+
+              <!-- Show balance after click -->
+              <span
+                *ngIf="showBalance"
+                class="account-balance"
+                style="color: #00731b; font-weight: 700; font-size: 1rem"
+              >
+                Balance: ₹ {{ formattedBalance }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <form #transferForm="ngForm">
+        <!-- TO ACCOUNT -->
+        <div class="form-group">
+          <label class="form-label">To Account Number</label>
+
+          <div class="account-input-wrapper">
+            <!-- Input + dropdown toggle + verified overlay container -->
+            <div class="account-input-field">
+              <input
+                type="text"
+                class="form-input"
+                [class.verified-input]="isVerified"
+                placeholder="Enter account number or select from list"
+                [(ngModel)]="toAccountId"
+                (input)="onAccountInputChange()"
+                name="toAccountId"
+                required
+                maxlength="12"
+                pattern="^[0-9]{12}$"
+                inputmode="numeric"
+                (keypress)="allowOnlyNumbers($event)"
+                (paste)="preventNonNumericPaste($event)"
+                #idRef="ngModel"
+              />
+
+              <!-- Dropdown toggle button inside input -->
+              <button
+                type="button"
+                class="dropdown-toggle-btn"
+                (click)="toggleDropdown()"
+                *ngIf="accountList.length > 0"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              <!-- Dropdown list -->
+              <div class="account-dropdown" *ngIf="showDropdown">
+                <!-- Account list -->
+                <div class="dropdown-list">
+                  <div
+                    class="dropdown-item"
+                    *ngFor="let account of filteredAccounts"
+                    (click)="selectAccount(account)"
+                  >
+                    <div class="dropdown-item-avatar">
+                      {{ account.name.substring(0, 2).toUpperCase() }}
+                    </div>
+                    <div class="dropdown-item-info">
+                      <div class="dropdown-item-name">{{ account.name }}</div>
+                      <div class="dropdown-item-details">
+                        <span>{{ account.id }}</span>
+                        <span class="dot">•</span>
+                        <span>{{ account.email }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="dropdown-empty"
+                    *ngIf="filteredAccounts.length === 0"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <p>No accounts found</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Verified name label inside the input (top-left) -->
+              <span class="verified-name-label" *ngIf="isVerified">
+                {{ verifiedAccountName }}
+              </span>
+
+              <!-- Green checkmark badge inside the input (right) -->
+              <div class="verified-badge" *ngIf="isVerified">
+                <svg viewBox="0 0 12 12">
+                  <polyline points="1.5,6 4.5,9.5 10.5,2.5" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Verify / Verifying button -->
+            <button
+              type="button"
+              class="btn-verify"
+              [class.verifying]="verifying"
+              [disabled]="!toAccountId || isVerified || verifying || idRef.invalid"
+              (click)="verifyAccount()"
+            >
+              <span *ngIf="!verifying">Verify</span>
+            </button>
+          </div>
+
+          <!-- Validation messages -->
+          <div class="error" *ngIf="idRef.touched && idRef.invalid">
+            <span style="color: red" *ngIf="idRef.errors?.['required']">
+              Account number is required
+            </span>
+            <span style="color: red" *ngIf="idRef.errors?.['pattern']">
+              Only numbers allowed
+            </span>
+          </div>
+        </div>
+
+        <!-- AMOUNT -->
+        <div class="form-group">
+          <label class="form-label">Amount</label>
+          <div class="currency-input">
+            <span class="currency-symbol">₹</span>
+            <input
+              type="text"
+              class="form-input"
+              placeholder="500.00"
+              [(ngModel)]="money"
+              name="money"
+              required
+              maxlength="17"
+              inputmode="numeric"
+              (keypress)="allowOnlyNumbers($event)"
+              (ngModelChange)="formatAmount()"
+              (blur)="applyCurrencyFormat()"
+              #moneyRef="ngModel"
+            />
+          </div>
+          <div class="error" *ngIf="moneyRef.touched && moneyRef.invalid">
+            <span style="color: red" *ngIf="moneyRef.errors?.['required']">
+              Amount is required
+            </span>
+            <span style="color: red" *ngIf="moneyRef.errors?.['min']">
+              Amount must be greater than 0
+            </span>
+          </div>
+          <div class="error-message" *ngIf="numericAmount > maxAmount">
+            <span style="color: red">Maximum transfer limit is ₹100000</span>
+          </div>
+        </div>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <!-- BUTTONS -->
+        <div class="button-group">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetVerification(); toAccountId = null; money = null;"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!isVerified || !money || numericAmount <= 0 || numericAmount > maxAmount"
+            (click)="transferMoney()"
+          >
+            Transfer Now
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div
+    class="toast"
+    [class.show]="showToast"
+    [class.success]="toastType === 'success'"
+    [class.error]="toastType === 'error'"
+  >
+    <div class="toast-icon">
+      <svg
+        *ngIf="toastType === 'success'"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M5 13l4 4L19 7"
+        ></path>
+      </svg>
+      <svg
+        *ngIf="toastType === 'error'"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        ></path>
+      </svg>
+    </div>
+    <div class="toast-content">
+      <div class="toast-message">{{ toastMessage }}</div>
+    </div>
+    <button class="toast-close" (click)="hideToast()">×</button>
+  </div>
+</div>

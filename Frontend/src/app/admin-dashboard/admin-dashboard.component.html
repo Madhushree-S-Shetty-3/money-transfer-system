@@ -1,0 +1,234 @@
+<div class="admin-container">
+  <div class="header">
+    <!-- Left section -->
+    <div class="header-left">
+      <span class="eyebrow">Control Panel</span>
+      <h2>Admin <span>Dashboard</span></h2>
+    </div>
+
+    <!-- Right section -->
+    <div class="header-actions">
+      <!-- View Users Button -->
+      <button class="btn" *ngIf="!noViewUser" (click)="loadUsers()">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="9" cy="7" r="4" />
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>View All Users</span>
+      </button>
+
+      <!-- Logout -->
+      <a
+        class="nav-item"
+        routerLinkActive="active"
+        (click)="showLogoutConfirmSet()"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <!-- Door -->
+          <path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4" />
+          <!-- Arrow -->
+          <path d="M16 17l5-5-5-5M21 12H9" />
+        </svg>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-topbar">
+      <span class="table-title">User Directory</span>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span class="badge" id="user-count">{{ users.length }} users</span>
+        <button class="btn primary" (click)="openAddUser()">+ Add User</button>
+      </div>
+    </div>
+
+    <div id="table-wrapper">
+      <div class="empty" *ngIf="users.length <= 0">
+        <div class="empty-icon">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#7b6cff"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <p>Click <strong>"View All Users"</strong> to load the directory</p>
+      </div>
+    </div>
+
+    <table *ngIf="users.length > 0">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+      </tr>
+      <tr *ngFor="let user of users">
+        <td>{{ user.fullName }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role }}</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-backdrop" *ngIf="showAddUser">
+  <div class="modal">
+    <h3>Create New User</h3>
+
+    <form (ngSubmit)="createUser()" #userForm="ngForm">
+      <!-- FULL NAME -->
+      <input
+        type="text"
+        placeholder="Full Name"
+        [(ngModel)]="newUser.fullName"
+        name="fullName"
+        required
+        minlength="3"
+        maxlength="50"
+        pattern="^[A-Za-z ]+$"
+        #fullNameRef="ngModel"
+      />
+
+      <div class="error" *ngIf="fullNameRef.touched && fullNameRef.invalid">
+        <span *ngIf="fullNameRef.errors?.['required']">
+          &#9888; Full name is required
+        </span>
+        <span *ngIf="fullNameRef.errors?.['minlength']">
+          &#9888; Must be at least 3 characters
+        </span>
+        <span *ngIf="fullNameRef.errors?.['maxlength']">
+          &#9888; Cannot exceed 50 characters
+        </span>
+        <span *ngIf="fullNameRef.errors?.['pattern']">
+          &#9888; Only letters and spaces allowed
+        </span>
+      </div>
+
+      <!-- EMAIL -->
+      <input
+        type="email"
+        placeholder="Email"
+        [(ngModel)]="newUser.email"
+        name="email"
+        required
+        maxlength="30"
+        email
+        #emailRef="ngModel"
+      />
+
+      <div class="error" *ngIf="emailRef.touched && emailRef.invalid">
+        <span *ngIf="emailRef.errors?.['required']"
+          >&#9888; Email is required
+        </span>
+        <span *ngIf="emailRef.errors?.['maxlength']">
+          &#9888; Email cannot exceed 30 characters
+        </span>
+        <span *ngIf="emailRef.errors?.['email']"
+          >&#9888; Invalid email format
+        </span>
+      </div>
+
+      <!-- PASSWORD -->
+      <input
+        type="password"
+        placeholder="Password"
+        [(ngModel)]="newUser.password"
+        name="password"
+        required
+        minlength="8"
+        maxlength="12"
+        pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]+$"
+        #passwordRef="ngModel"
+      />
+
+      <div class="error" *ngIf="passwordRef.touched && passwordRef.invalid">
+        <span *ngIf="passwordRef.errors?.['required']">
+          &#9888; Password is required
+        </span>
+        <span *ngIf="passwordRef.errors?.['minlength']">
+          &#9888; Minimum 8 characters
+        </span>
+        <span *ngIf="passwordRef.errors?.['maxlength']">
+          &#9888; Maximum 12 characters
+        </span>
+        <span *ngIf="passwordRef.errors?.['pattern']">
+          &#9888; Must contain at least one letter and one number
+        </span>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="modal-actions">
+        <button type="button" class="btn cancel" (click)="closeAddUser()">
+          Cancel
+        </button>
+
+        <button type="submit" class="btn primary" [disabled]="userForm.invalid">
+          Create
+        </button>
+      </div>
+
+      <p class="error" *ngIf="formError">&#9888; {{ formError }}</p>
+    </form>
+  </div>
+</div>
+
+<router-outlet>
+  <!-- Confirmation Overlay -->
+  <div
+    class="confirm-overlay"
+    *ngIf="showLogoutConfirm"
+    style="
+      margin: auto;
+      position: absolute;
+      z-index: 1002;
+      top: 40%;
+      right: 35%;
+    "
+  >
+    <div class="confirm-box">
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to logout?</p>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="showLogoutConfirm = false">
+          Cancel
+        </button>
+
+        <button class="btn-confirm" (click)="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</router-outlet>

@@ -1,0 +1,90 @@
+<div class="profile-wrapper" *ngIf="!loading; else loadingTpl">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>Profile Settings</h1>
+    <p>Manage your account information and preferences</p>
+  </div>
+
+  <div class="profile-layout">
+    <!-- SIDEBAR -->
+    <div class="profile-sidebar">
+      <!-- Profile Card -->
+      <div class="profile-card" *ngIf="user">
+        <div class="profile-avatar-section">
+          <div class="avatar-container">
+            <div class="profile-avatar">{{ user.fullName?.slice(0,2) }}</div>
+          </div>
+          <h2 class="profile-name">{{ user.fullName }}</h2>
+          <p class="profile-email">{{ user.email }}</p>
+          <div class="verification-badge" *ngIf="user.verified">
+            <svg ...>...</svg>
+            Verified Account
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="profile-card">
+        <div class="quick-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ accounts.length }}</div>
+            <div class="stat-label">Accounts</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">₹{{ totalBalance | number:'1.0-0' }}</div>
+            <div class="stat-label">Total Balance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="profile-content">
+      <!-- Personal Information -->
+      <div class="section-card" *ngIf="user">
+        <div class="section-header">
+          <div class="section-title">Personal Information</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Full Name</div>
+            <div class="info-value">{{ user.fullName }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ user.email }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Phone</div>
+            <div class="info-value">{{ user.phone || 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linked Accounts -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Linked Accounts</div>
+        </div>
+        <div class="account-list">
+          <div class="account-item" *ngFor="let acc of accounts">
+            <div class="account-info">
+              <div class="account-icon">💳</div>
+              <div class="account-details">
+                <h4>Savings Account</h4>
+                <p>XXXX XXXX {{ acc.id%10000 || '0000' }}</p>
+              </div>
+            </div>
+            <div class="account-balance">
+              ₹{{ acc.balance | number:'1.0-0' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <p>Loading profile...</p>
+</ng-template>

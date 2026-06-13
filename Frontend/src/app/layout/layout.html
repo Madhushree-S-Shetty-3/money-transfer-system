@@ -1,0 +1,115 @@
+<nav class="top-nav">
+  <div class="nav-container">
+    <div class="logo">Money Transfer System</div>
+    <div class="nav-links">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        class="nav-item active"
+      >
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+          />
+        </svg>
+        <span>Home</span>
+      </a>
+      <a routerLink="/transfer" routerLinkActive="active" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+          />
+        </svg>
+        <span>Transfer</span>
+      </a>
+      <a routerLink="/history" routerLinkActive="active" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </svg>
+        <span>History</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="8"
+            r="4"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M4 20c0-4 4-6 8-6s8 2 8 6"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Profile</span>
+      </a>
+      <a
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="showLogoutConfirmSet()"
+      >
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <!-- Door -->
+          <path
+            d="M10 3H6a2 2 0 00-2 2v14a2 2 0 002 2h4"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Arrow -->
+          <path
+            d="M16 17l5-5m0 0l-5-5m5 5H9"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<router-outlet>
+  <!-- Confirmation Overlay -->
+  <div
+    class="confirm-overlay"
+    *ngIf="showLogoutConfirm"
+    style="
+      margin: auto;
+      position: absolute;
+      z-index: 1002;
+      top: 40%;
+      right: 35%;
+    "
+  >
+    <div class="confirm-box">
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to logout?</p>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="showLogoutConfirm = false">
+          Cancel
+        </button>
+
+        <button class="btn-confirm" (click)="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</router-outlet>

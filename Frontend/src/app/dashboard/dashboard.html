@@ -1,0 +1,110 @@
+<!-- MAIN CONTENT -->
+<div class="dashboard-wrapper">
+  <!-- Greeting -->
+  <div class="greeting" style="margin-top: 20px">
+    <h2>Welcome, <span style="font-weight: 800">{{ user.fullName }}</span>!</h2>
+    <p>Here's your account overview</p>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="balance-card">
+    <p class="balance-label">Available Balance</p>
+    <h1 style="font-weight: 800">
+      {{ account.balance | currency:'INR':'symbol':'1.2-2' }}
+    </h1>
+
+    <p class="account-number">Account • XXXX XXXX {{ account.id%10000 }}</p>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <div class="action-card" (click)="goToTransfer()">
+      <svg class="illustration" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.1" />
+        <path
+          d="M30 50h40M50 30v40M50 50l15-15M50 50l15 15"
+          stroke="#667eea"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <circle cx="35" cy="35" r="8" fill="#764ba2" opacity="0.3" />
+        <circle cx="65" cy="65" r="6" fill="#667eea" opacity="0.3" />
+      </svg>
+      <p>Transfer</p>
+    </div>
+
+    <div class="action-card" (click)="goToHistory()">
+      <svg class="illustration" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.1" />
+        <rect
+          x="25"
+          y="25"
+          width="50"
+          height="50"
+          rx="5"
+          stroke="#667eea"
+          stroke-width="3"
+          fill="none"
+        />
+        <line
+          x1="25"
+          y1="35"
+          x2="75"
+          y2="35"
+          stroke="#764ba2"
+          stroke-width="3"
+        />
+        <line
+          x1="35"
+          y1="45"
+          x2="55"
+          y2="45"
+          stroke="#667eea"
+          stroke-width="2"
+          opacity="0.5"
+        />
+        <line
+          x1="35"
+          y1="55"
+          x2="65"
+          y2="55"
+          stroke="#667eea"
+          stroke-width="2"
+          opacity="0.5"
+        />
+        <line
+          x1="35"
+          y1="65"
+          x2="50"
+          y2="65"
+          stroke="#667eea"
+          stroke-width="2"
+          opacity="0.5"
+        />
+      </svg>
+      <p>History</p>
+    </div>
+
+    <div class="action-card" (click)="goToProfile()">
+      <svg class="illustration" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.1" />
+        <circle
+          cx="50"
+          cy="40"
+          r="12"
+          stroke="#667eea"
+          stroke-width="3"
+          fill="none"
+        />
+        <path
+          d="M30 75c0-11 9-20 20-20s20 9 20 20"
+          stroke="#764ba2"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <circle cx="65" cy="35" r="4" fill="#667eea" />
+      </svg>
+      <p>Profile</p>
+    </div>
+  </div>
+</div>

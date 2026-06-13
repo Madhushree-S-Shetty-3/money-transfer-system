@@ -1,0 +1,83 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-left">
+      <h2 class="title">LOGIN</h2>
+      <p class="subtitle">
+        To your trusted platform for secure money transfers
+      </p>
+
+      <form (ngSubmit)="login()" class="login-form" #loginForm="ngForm">
+        <!-- EMAIL -->
+        <div class="input-group">
+          <input
+            type="email"
+            placeholder="Email"
+            [(ngModel)]="email"
+            name="email"
+            required
+            maxlength="30"
+            pattern="^[A-Za-z0-9]+([._-]?[A-Za-z0-9]+)*@[A-Za-z0-9-]+\.(com|in)$"
+            #emailRef="ngModel"
+          />
+        </div>
+
+        <div class="error" *ngIf="emailRef.touched && emailRef.invalid">
+          <span *ngIf="emailRef.errors?.['required']"> Email is required </span>
+
+          <span *ngIf="emailRef.errors?.['maxlength']">
+            Email cannot exceed 30 characters
+          </span>
+
+          <span *ngIf="emailRef.errors?.['pattern']">
+            Email must be valid and end with .com or .in and special characters
+            are not allowed.
+          </span>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="input-group">
+          <input
+            type="password"
+            placeholder="Password"
+            [(ngModel)]="password"
+            name="password"
+            required
+            minlength="8"
+            maxlength="12"
+            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]+$"
+            #passwordRef="ngModel"
+          />
+        </div>
+
+        <div class="error" *ngIf="passwordRef.touched && passwordRef.invalid">
+          <span *ngIf="passwordRef.errors?.['required']">
+            Password is required
+          </span>
+
+          <span *ngIf="passwordRef.errors?.['minlength']">
+            Password must be at least 8 characters
+          </span>
+
+          <span *ngIf="passwordRef.errors?.['maxlength']">
+            Password cannot exceed 12 characters
+          </span>
+
+          <span *ngIf="passwordRef.errors?.['pattern']">
+            Password must contain at least one letter and one number
+          </span>
+        </div>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <button type="submit" class="login-btn" [disabled]="loginForm.invalid">
+          Login Now
+        </button>
+      </form>
+    </div>
+    <div class="login-right">
+      <div class="image-box">
+        <img src="/assets/three.jpg" alt="Login Illustration" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<!-- MAIN CONTENT -->
+<div class="history-wrapper">
+  <!-- History Card -->
+  <div class="history-card">
+    <!-- Card Header -->
+    <div class="card-header">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+        />
+      </svg>
+      Transaction History
+    </div>
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button
+        class="filter-tab"
+        [class.active]="activeFilter === 'all'"
+        (click)="filterTransactions('all')"
+      >
+        All
+      </button>
+      <button
+        class="filter-tab"
+        [class.active]="activeFilter === 'sent'"
+        (click)="filterTransactions('sent')"
+      >
+        Debited
+      </button>
+      <button
+        class="filter-tab"
+        [class.active]="activeFilter === 'received'"
+        (click)="filterTransactions('received')"
+      >
+        Credited
+      </button>
+    </div>
+    <!-- Transaction List -->
+    <div
+      class="transaction-list"
+      style="display: flex; flex-direction: column; gap: 12px"
+    >
+      <div
+        *ngFor="let tx of filteredTransactions"
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 16px;
+          background: #ffffff;
+          border-radius: 12px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        "
+      >
+        <!-- ICON -->
+        <div
+          [ngClass]="tx.fromAccountId === account.id ? 'debit' : 'credit'"
+          style="
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin-right: 14px;
+          "
+          [style.background]="tx.fromAccountId === account.id ? '#ffe5e5' : '#e6f7ee'"
+          [style.color]="tx.fromAccountId === account.id ? '#d32f2f' : '#16a34a'"
+        >
+          {{ tx.fromAccountId === account.id ? '↑' : '↓' }}
+        </div>
+
+        <!-- DETAILS -->
+        <div style="flex: 1">
+          <div style="font-size: 0.95rem; margin-bottom: 10px">
+            <span style="color: #666; margin-right: 4px">
+              {{ tx.fromAccountId === account.id ? 'Transferred to' : 'Received
+              from' }}
+            </span>
+
+            <!-- Highlighted Name -->
+            <span style="font-weight: 800; color: #018a28; font-size: 1.2rem">
+              {{ tx.fromAccountId === account.id ?
+              getAccountDisplay(tx.toAccountId) :
+              getAccountDisplay(tx.fromAccountId) }}
+            </span>
+          </div>
+
+          <div style="font-size: 0.85rem; color: #333333">
+            {{ tx.createdOn | date:'MMM dd, yyyy • hh:mm a' }}
+          </div>
+        </div>
+
+        <!-- AMOUNT + STATUS -->
+        <div style="text-align: right">
+          <div
+            style="font-weight: 700; font-size: 1.3rem"
+            [style.color]="tx.fromAccountId === account.id ? '#d32f2f' : '#16a34a'"
+          >
+            {{ tx.fromAccountId === account.id ? '-' : '+' }} ₹{{ tx.amount }}
+          </div>
+
+          <div
+            style="
+              margin-top: 4px;
+              padding: 3px 8px;
+              font-size: 0.8rem;
+              font-weight: 600;
+              border-radius: 20px;
+              display: inline-block;
+            "
+            [style.background]="tx.status === 'SUCCESS' ? '#e6f7ee' : '#ffe5e5'"
+            [style.color]="tx.status === 'SUCCESS' ? '#16a34a' : '#d32f2f'"
+          >
+            {{ tx.status }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

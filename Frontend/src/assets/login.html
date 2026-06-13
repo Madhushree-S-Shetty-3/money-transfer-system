@@ -1,0 +1,54 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-left">
+      <h2 class="title">LOGIN</h2>
+      <p class="subtitle">To your trusted platform for secure money transfers</p>
+
+      <form (ngSubmit)="login()" class="login-form" #loginForm="ngForm">
+        <div class="input-group">
+          <input type="email" placeholder="Email" [(ngModel)]="email" name="email" required #emailRef="ngModel" pattern="^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"/>
+        </div>
+
+        <div class="error" *ngIf="emailRef.touched && emailRef.invalid">
+          <span *ngIf="emailRef.errors?.['required']">
+            Email is required
+          </span>
+          <span *ngIf="emailRef.errors?.['pattern']">
+            Invalid email format
+          </span>
+        </div>
+
+        <div class="input-group">
+          <input
+            type="password"
+            placeholder="Password"
+            [(ngModel)]="password"
+            name="password"
+            required
+            #passwordRef="ngModel"
+            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$"
+          />
+        </div>
+
+        <div class="error" *ngIf="passwordRef.touched && passwordRef.invalid">
+          <span *ngIf="passwordRef.errors?.['required']">
+            Password is required
+          </span>
+          <!-- <span *ngIf="passwordRef.errors?.['pattern']">
+            Password must be at least 8 characters long and contain letters and numbers
+          </span> -->
+        </div>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <button type="submit" class="login-btn">Login Now</button>
+      </form>
+    </div>
+    <div class="login-right">
+      <div class="image-box">
+        <img src="mts\Frontend1\public\three.jpg" alt="Login Illustration" />
+      </div>
+    </div>
+  </div>
+</div>
+

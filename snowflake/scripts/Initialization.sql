@@ -1,0 +1,88 @@
+-- Create database
+CREATE DATABASE IF NOT EXISTS MONEY_TRANSFER_DW;
+
+-- Create schema
+CREATE SCHEMA IF NOT EXISTS MONEY_TRANSFER_DW.ANALYTICS;
+
+-- Use database
+USE DATABASE MONEY_TRANSFER_DW;
+
+-- Use schema
+USE SCHEMA MONEY_TRANSFER_DW.ANALYTICS;
+
+--Create warehouse
+CREATE OR REPLACE WAREHOUSE COMPUTE_WH
+WAREHOUSE_SIZE = 'XSMALL'
+AUTO_SUSPEND = 60
+AUTO_RESUME = TRUE;
+
+--Create csv format
+CREATE OR REPLACE FILE FORMAT MONEY_TRANSFER_DW.ANALYTICS.CSV_FORMAT
+TYPE = 'CSV'
+FIELD_DELIMITER = ';'
+SKIP_HEADER = 1
+NULL_IF = ('NULL','null','')
+FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE;
+
+
+--create internal stage
+CREATE OR REPLACE STAGE MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE
+FILE_FORMAT = MONEY_TRANSFER_DW.ANALYTICS.CSV_FORMAT;
+
+--put statements to put from the local:
+-- Run from SnowSQL / Snowflake CLI
+-- PUT file:///C:/Users/labuser/Documents/snowflakes/money-transfer-system/snowflake/csv_files/accounts.csv
+-- @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE;
+
+-- PUT file:///C:/Users/labuser/Documents/snowflakes/money-transfer-system/snowflake/csv_files/transaction_logs.csv
+-- @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE;
+
+--verify the files
+LIST @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE;
+
+--inspection
+SELECT
+    $1, $2, $3, $4, $5, $6, $7
+FROM @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE/accounts.csv
+LIMIT 5;
+
+SELECT
+    $1, $2, $3, $4, $5, $6, $7, $8
+FROM @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE/transaction_logs.csv
+LIMIT 5;
+
+--create the tables
+CREATE OR REPLACE TABLE MONEY_TRANSFER_DW.ANALYTICS.ACCOUNTS (
+    balance NUMBER(12,2),
+    created_on DATE,
+    version INT,
+    id STRING,
+    user_id STRING,
+    status STRING
+);
+
+CREATE OR REPLACE TABLE MONEY_TRANSFER_DW.ANALYTICS.TRANSACTIONS (
+    amount NUMBER(10,2),
+    created_on TIMESTAMP_NTZ,
+    from_account_id STRING,
+    to_account_id STRING,
+    id STRING,
+    failure_reason STRING,
+    idempotency_key STRING,
+    status STRING
+);
+
+--Copy into the tables
+COPY INTO MONEY_TRANSFER_DW.ANALYTICS.ACCOUNTS
+FROM @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE/accounts.csv
+FILE_FORMAT = (FORMAT_NAME = MONEY_TRANSFER_DW.ANALYTICS.CSV_FORMAT)
+ON_ERROR = 'CONTINUE'
+FORCE = TRUE;
+
+COPY INTO MONEY_TRANSFER_DW.ANALYTICS.TRANSACTIONS
+FROM @MONEY_TRANSFER_DW.ANALYTICS.CSV_STAGE/transaction_logs.csv
+FILE_FORMAT = (FORMAT_NAME = MONEY_TRANSFER_DW.ANALYTICS.CSV_FORMAT)
+ON_ERROR = 'CONTINUE'
+FORCE = TRUE;
+
