@@ -193,8 +193,9 @@
               name="money"
               required
               maxlength="17"
-              inputmode="numeric"
-              (keypress)="allowOnlyNumbers($event)"
+              inputmode="decimal"
+              (keypress)="allowOnlyDecimal($event)"
+              (paste)="preventInvalidDecimalPaste($event)"
               (ngModelChange)="formatAmount()"
               (blur)="applyCurrencyFormat()"
               #moneyRef="ngModel"

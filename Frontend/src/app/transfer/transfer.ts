@@ -382,9 +382,37 @@ export class Transfer {
     }
   }
 
+  allowOnlyDecimal(event: KeyboardEvent) {
+    const charCode = event.key;
+    const currentValue = this.money || '';
+    const currentParts = currentValue.split('.');
+
+    if (!/^[0-9.]$/.test(charCode)) {
+      event.preventDefault();
+      return;
+    }
+
+    if (charCode === '.' && currentValue.includes('.')) {
+      event.preventDefault();
+      return;
+    }
+
+    if (currentParts.length === 2 && currentParts[1].length >= 2 && /^[0-9]$/.test(charCode)) {
+      event.preventDefault();
+      return;
+    }
+  }
+
   preventNonNumericPaste(event: ClipboardEvent) {
     const pastedData = event.clipboardData?.getData('text') || '';
     if (!/^[0-9]+$/.test(pastedData)) {
+      event.preventDefault();
+    }
+  }
+
+  preventInvalidDecimalPaste(event: ClipboardEvent) {
+    const pastedData = event.clipboardData?.getData('text') || '';
+    if (!/^((\d+(\.\d{0,2})?)|(\.\d{1,2}))$/.test(pastedData)) {
       event.preventDefault();
     }
   }
