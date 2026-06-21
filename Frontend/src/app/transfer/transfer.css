@@ -6,19 +6,19 @@
 
 /* MAIN CONTENT */
 .transfer-wrapper {
-  margin: 0 auto;
-  padding: 2rem 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 3%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  min-height: 100vh;
-  padding-top: 80px;
 }
 
 /* TRANSFER CARD */
 .transfer-card {
-  max-width: 1000px;
-  margin: 0 auto;
-  margin-top: 2%;
+  width: 100%;
+  max-width: 980px;
   background: white;
   border-radius: 24px;
   padding: 0;
@@ -143,49 +143,138 @@
   position: relative;
   display: flex;
   gap: 0.75rem;
+  margin-top: 0.5rem;
   align-items: flex-start;
+  justify-content: center;
 }
 
 .account-input-wrapper .form-input {
   flex: 1;
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  margin-top: -10px;
+  border-radius: 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  background: #ffffff;
 }
 
-/* Verified input state — green border + inner content */
+.account-input-wrapper .form-input:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+}
+
 .account-input-field {
   position: relative;
   flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  margin-top: 0.5rem;
 }
 
-/* The actual <input> when verified */
 .form-input.verified-input {
   border-color: #38a169 !important;
   box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.12) !important;
-  padding-top: 2rem;
-  padding-bottom: 0.375rem;
-  padding-right: 2.75rem; /* room for checkmark badge */
+  padding-top: 2.2rem;
+  padding-right: 3.25rem; /* room for checkmark badge */
+  /* min-height: 4rem; */
   transition: border-color 0.25s ease, box-shadow 0.25s ease, padding 0.25s ease;
 }
 
-/* Verified name label — floats inside the top of the input */
 .verified-name-label {
   position: absolute;
-  top: 0.45rem;
   left: 1.3rem;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #00731b;
-  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 4rem);
   pointer-events: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: calc(100% - 3.5rem);
   animation: fadeSlideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes fadeSlideDown {
-  from { opacity: 0; transform: translateY(-5px); }
-  to   { opacity: 1; transform: translateY(0);    }
+.verified-name-text {
+  font-size: 1.05rem !important;
+  font-weight: 900 !important;
+  color: #0f5132;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dropdown-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: #f8fafc;
+  color: #667eea;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.dropdown-toggle-btn:hover {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.account-input-field .form-input {
+  padding-right: 3.5rem;
+}
+
+/* Verified input state — green border + inner content */
+.form-input.verified-input {
+  border-color: #38a169 !important;
+  box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.12) !important;
+  padding-top: 2.8rem;
+  padding-bottom: 0.9rem;
+  padding-right: 4rem; /* room for checkmark badge */
+  min-height: 5rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, padding 0.25s ease;
+}
+
+.verified-name-label {
+  position: absolute;
+  top: 0.85rem;
+  left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  max-width: calc(100% - 5rem);
+  pointer-events: none;
+  animation: fadeSlideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verified-name-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f5132;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.verified-account-number {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1f2937;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Green checkmark badge — inside input, right side */
@@ -832,6 +921,7 @@
 
   .account-input-wrapper {
     flex-direction: column;
+    font-weight: 900;
   }
 
   .account-input-wrapper .btn-verify {

@@ -74,9 +74,10 @@
                 type="text"
                 class="form-input"
                 [class.verified-input]="isVerified"
-                placeholder="Enter account number or select from list"
                 [(ngModel)]="toAccountId"
-                (input)="onAccountInputChange()"
+                (ngModelChange)="onAccountInputChange()"
+                [class.hide-input-text]="isVerified"
+                placeholder="Enter account number"
                 name="toAccountId"
                 required
                 maxlength="12"
@@ -145,7 +146,7 @@
 
               <!-- Verified name label inside the input (top-left) -->
               <span class="verified-name-label" *ngIf="isVerified">
-                {{ verifiedAccountName }}
+                <span class="verified-name-text">{{ verifiedAccountName }}</span>
               </span>
 
               <!-- Green checkmark badge inside the input (right) -->
@@ -219,7 +220,7 @@
           <button
             type="button"
             class="btn btn-secondary"
-            (click)="resetVerification(); toAccountId = null; money = null;"
+            (click)="resetVerification(); toAccountId = null; money = null; showDropdown = false; filteredAccounts = [];"
           >
             Cancel
           </button>
@@ -239,7 +240,6 @@
   <!-- Confirmation Dialog -->
   <div class="overlay" *ngIf="showConfirmDialog">
     <div class="modal-card">
-      <div class="modal-icon">⚡</div>
       <h2>Confirm Transfer</h2>
       <p>
         You are about to send <strong>₹{{ numericAmount.toFixed(2) }}</strong>
@@ -251,7 +251,7 @@
       </p>
       <div class="modal-actions">
         <button class="btn btn-secondary" type="button" (click)="closeConfirmDialog()">
-          Edit Details
+          Cancel
         </button>
         <button class="btn btn-primary" type="button" (click)="confirmTransfer()">
           Confirm Payment
@@ -263,7 +263,12 @@
   <!-- Success Reward Popup -->
   <div class="overlay reward-popup" *ngIf="showRewardPopup">
     <div class="modal-card reward-card">
-      <div class="success-badge">🏆</div>
+      <!-- <div class="success-badge">🏆</div> -->
+       <img
+          src="assets/well-done-gif-17.gif"
+          alt="Info"
+          style="width: 150px; height: 120px; margin-right: 6px"
+        />
       <h2>Congratulations!</h2>
       <p>{{ rewardPopupMessage }}</p>
       <button class="btn btn-primary" type="button" (click)="closeRewardPopup()">

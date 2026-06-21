@@ -120,22 +120,9 @@
             {{ tx.status }}
           </div>
 
-          <div
-            *ngIf="getRewardPoints(tx) > 0"
-            class="reward-chip"
-            style="
-              margin-top: 8px;
-              padding: 4px 10px;
-              border-radius: 999px;
-              background: #eef2ff;
-              color: #3730a3;
-              font-weight: 700;
-              font-size: 0.78rem;
-              display: inline-block;
-              letter-spacing: 0.01em;
-            "
-          >
-            +{{ getRewardPoints(tx) }} pts
+          <div *ngIf="getRewardPoints(tx) > 0" class="reward-chip">
+            <span class="reward-chip-icon">🏆</span>
+            <span>+{{ getRewardPoints(tx) }} reward point{{ getRewardPoints(tx) === 1 ? '' : 's' }}</span>
           </div>
         </div>
       </div>

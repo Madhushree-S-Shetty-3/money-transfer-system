@@ -140,11 +140,15 @@ export class History implements OnInit {
   }
 
   getRewardPoints(tx: TransactionLog): number {
-    if (tx.status !== 'SUCCESS') {
+    if (!this.account || tx.status !== 'SUCCESS') {
       return 0;
     }
 
-    if (tx.amount <= 100 || tx.fromAccountId === tx.toAccountId) {
+    if (tx.fromAccountId !== this.account.id) {
+      return 0;
+    }
+
+    if (tx.amount < 100 || tx.fromAccountId === tx.toAccountId) {
       return 0;
     }
 

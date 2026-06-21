@@ -79,6 +79,32 @@
       box-shadow: 0 1px 3px rgba(30, 64, 175, 0.3);
     }
 
+    .reward-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.12);
+    }
+
+    .reward-chip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #c7d2fe;
+      color: #3730a3;
+      font-size: 0.95rem;
+    }
+
     /* TRANSACTION LIST */
     .transaction-list {
       padding: 1rem 2rem 2rem;

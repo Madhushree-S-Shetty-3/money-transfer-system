@@ -197,20 +197,61 @@ export class Transfer {
     this.error = null;
   }
 
+  isTargetAccountValid(account: any): boolean {
+    const blockedAccountIds = [681544351761];
+
+    if (!account || account.id == null) {
+      this.error = 'Invalid account number';
+      return false;
+    }
+
+    if (blockedAccountIds.includes(Number(account.id))) {
+      this.error = 'Transfers to this account number are not permitted.';
+      return false;
+    }
+
+    if (String(account.id) === String(this.account?.id)) {
+      this.error = 'From account and To account cannot be same';
+      return false;
+    }
+
+    if (account.status !== 'ACTIVE') {
+      this.error = 'Cannot transfer to this account at the moment.';
+      return false;
+    }
+
+    if (!account.user || !account.user.fullName || account.user.id === 0) {
+      this.error = 'Cannot transfer to this account number.';
+      return false;
+    }
+
+    if (account.user.role?.toUpperCase() === 'ADMIN') {
+      this.error = 'Transfers to administrator accounts are not permitted.';
+      return false;
+    }
+
+    return true;
+  }
+
   // NEW: Handle manual input with live search
   onAccountInputChange() {
+    const accountIdStr = String(this.toAccountId || '');
+
+    if (!accountIdStr) {
+      this.resetVerification();
+      this.showDropdown = false;
+      this.filteredAccounts = [];
+      return;
+    }
+
     this.resetVerification();
     this.showDropdown = false;
-
-    // If user is typing account number and it's numeric and between 3-12 digits
-    const accountIdStr = String(this.toAccountId || '');
 
     if (
       accountIdStr.length >= 3 &&
       accountIdStr.length <= 12 &&
       /^\d+$/.test(accountIdStr)
     ) {
-      // Trigger search after debounce
       this.searchSubject.next(accountIdStr);
       this.showDropdown = true;
     } else {
@@ -279,7 +320,7 @@ export class Transfer {
       })
       .pipe(catchError(() => of(null)))
       .subscribe((account) => {
-        if (account && account.id !== this.account.id) {
+        if (account && this.isTargetAccountValid(account)) {
           this.filteredAccounts = [
             {
               id: account.id,
@@ -287,10 +328,14 @@ export class Transfer {
               email: account.user?.email || '',
             },
           ];
+          this.error = null;
           this.showDropdown = true;
         } else {
           this.filteredAccounts = [];
           this.showDropdown = false;
+          this.isVerified = false;
+          this.verifiedAccountName = null;
+          this.error = account ? this.error : 'Invalid account number';
         }
         this.cdr.detectChanges();
       });
@@ -357,6 +402,15 @@ export class Transfer {
       .subscribe({
         next: (res) => {
           console.log('Account verified:', res);
+
+          if (!this.isTargetAccountValid(res)) {
+            this.isVerified = false;
+            this.verifiedAccountName = null;
+            this.verifying = false;
+            this.showDropdown = false;
+            return;
+          }
+
           this.verifiedAccountName = res.user.fullName;
           this.isVerified = true;
           this.verifying = false;
@@ -441,7 +495,7 @@ export class Transfer {
   calculateRewardPoints(): number {
     if (
       !this.numericAmount ||
-      this.numericAmount <= 100 ||
+      this.numericAmount < 100 ||
       !this.account ||
       String(this.account.id) === String(this.toAccountId)
     ) {
@@ -453,6 +507,11 @@ export class Transfer {
   openConfirmDialog() {
     this.submitted = true;
     this.error = null;
+
+    if (!this.isVerified) {
+      this.error = 'Please verify the recipient account before transferring.';
+      return;
+    }
 
     if (
       !this.toAccountId ||

@@ -4,6 +4,8 @@ import com.mts.dto.TransferRequest;
 import com.mts.dto.TransferResponse;
 import com.mts.entity.Account;
 import com.mts.entity.TransactionLog;
+import com.mts.enums.AccountStatus;
+import com.mts.enums.Role;
 import com.mts.enums.TransactionStatus;
 import com.mts.exception.DuplicateTransferException;
 import com.mts.exception.InvalidTransferRequestException;
@@ -49,6 +51,18 @@ public class TransferService implements ITransferService{
         if (fromAccount.getId().equals(toAccount.getId())) {
             throw new InvalidTransferRequestException(
                     "Source and destination accounts cannot be the same"
+            );
+        }
+
+        if (toAccount.getUser() != null && toAccount.getUser().getRole() == Role.ADMIN) {
+            throw new InvalidTransferRequestException(
+                    "Transfers to administrator accounts are not permitted."
+            );
+        }
+
+        if (toAccount.getId().equals(681544351761L)) {
+            throw new InvalidTransferRequestException(
+                    "Transfers to this account number are not permitted."
             );
         }
 

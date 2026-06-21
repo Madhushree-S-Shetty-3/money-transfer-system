@@ -30,8 +30,8 @@ public class RewardService {
         if (log == null || log.getStatus() == null) return;
 
         if (log.getStatus().name().equals("SUCCESS")
-                && log.getAmount() != null
-                && log.getAmount().compareTo(new BigDecimal("100")) > 0
+            && log.getAmount() != null
+            && log.getAmount().compareTo(new BigDecimal("100")) >= 0
                 && fromAccount != null
                 && toAccount != null
                 && fromAccount.getUser() != null

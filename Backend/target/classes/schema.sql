@@ -35,5 +35,16 @@ create table if not exists transaction_logs (
         unique key UKg19j6vvikldwp59bq8pebhi2d (idempotency_key)
     ) engine=InnoDB;
 
-    
-    
+
+create table if not exists rewards (
+        id varchar(36) not null,
+        user_id bigint,
+        transaction_log_id varchar(36),
+        points integer,
+        created_on datetime(6) not null,
+        primary key (id),
+        constraint FK_rewards_user foreign key (user_id) references users (id) on delete cascade
+    ) engine=InnoDB;
+
+
+
