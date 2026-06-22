@@ -1,9 +1,6 @@
 # money-transfer-system
 
-## Team 4
-- Krishnendu M R
 - Madhushree S Shetty
-- Lalitha Prakash
 
 ## 1. Overview
 
